@@ -13,10 +13,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenuItem
+import com.taskpulse.app.ui.components.GenericDropdown
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -25,22 +23,18 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-
+import com.taskpulse.app.core.SchedulerType
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExperimentScreen() {
 
     var taskName by remember { mutableStateOf("") }
     var selectedScheduler by remember {
-        mutableStateOf("AlarmManager")
+        mutableStateOf(SchedulerType.ALARM_MANAGER)
     }
     var expanded by remember { mutableStateOf(false) }
 
-    val schedulers = listOf(
-        "AlarmManager",
-        "WorkManager",
-        "Foreground Service"
-    )
+
 
     Scaffold(
         topBar = {
@@ -96,51 +90,15 @@ fun ExperimentScreen() {
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true
                     )
-
-                    ExposedDropdownMenuBox(
-                        expanded = expanded,
-                        onExpandedChange = {
-                            expanded = !expanded
-                        }
-                    ) {
-
-                        OutlinedTextField(
-                            value = selectedScheduler,
-                            onValueChange = {},
-                            readOnly = true,
-                            label = {
-                                Text("Scheduling Mechanism")
-                            },
-                            trailingIcon = {
-                                ExposedDropdownMenuDefaults
-                                    .TrailingIcon(expanded)
-                            },
-                            modifier = Modifier
-                                .menuAnchor()
-                                .fillMaxWidth()
-                        )
-
-                        ExposedDropdownMenu(
-                            expanded = expanded,
-                            onDismissRequest = {
-                                expanded = false
-                            }
-                        ) {
-
-                            schedulers.forEach { scheduler ->
-
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(scheduler)
-                                    },
-                                    onClick = {
-                                        selectedScheduler = scheduler
-                                        expanded = false
-                                    }
-                                )
-                            }
-                        }
-                    }
+//add here
+                    GenericDropdown(
+                        items = SchedulerType.entries,
+                        selectedItem = selectedScheduler,
+                        onItemSelected = { selectedScheduler = it },
+                        itemLabel = { it.name },
+                        label = "Scheduling Mechanism",
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
             }
 
