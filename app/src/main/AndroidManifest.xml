@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- AlarmManager: exact alarms are required so scheduling delay is measured,
+         not masked by the OS batching inexact alarms. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+
+    <!-- Keep the CPU awake long enough to write one row during a Doze
+         maintenance window. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <!-- Reported in the proposal's metrics; shown to the user as a trial precondition. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
+    <application
+        android:allowBackup="false"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.TaskPulse">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:theme="@style/Theme.TaskPulse">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Mechanism 1 of 3: AlarmManager. WorkManager and the foreground
+             service are added once this one is measuring correctly. -->
+        <receiver
+            android:name=".receiver.TaskAlarmReceiver"
+            android:enabled="true"
+            android:exported="false" />
+
+    </application>
+
+</manifest>
