@@ -1,1 +1,24 @@
+
 package com.taskpulse.app.data
+
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+import java.util.UUID
+
+@Entity(tableName = "task_records")
+data class TaskRecord(
+
+    @PrimaryKey
+    val id: String = UUID.randomUUID().toString(),
+    val taskName: String,
+    val schedulerType: String,
+    val createdAt: Long,
+    val scheduledTime: Long,
+    val actualExecutionTime: Long? = null,
+    val executionDelayMillis: Long? = null,
+    val batteryPercentageBefore: Int? = null,
+    val batteryPercentageAfter: Int? = null,
+    val screenState: String? = null,
+    val batteryState: String? = null,
+    val status: String = "PENDING"
+)
