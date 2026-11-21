@@ -24,9 +24,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.taskpulse.app.core.SchedulerType
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.taskpulse.app.core.ExperimentConfig
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ExperimentScreen() {
+fun ExperimentScreen( viewModel: ExperimentViewModel = viewModel()) {
 
     var taskName by remember { mutableStateOf("") }
     var selectedScheduler by remember {
@@ -128,7 +130,11 @@ fun ExperimentScreen() {
 
             Button(
                 onClick = {
-                    // Backend connection will be added later.
+                 val config = ExperimentConfig(
+                     taskName = taskName,
+                     schedulerType = selectedScheduler
+                 )
+                    viewModel.scheduleTask(config);
                 },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = taskName.isNotBlank()
