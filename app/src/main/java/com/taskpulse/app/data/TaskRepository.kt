@@ -1,12 +1,16 @@
 package com.taskpulse.app.data
 
+import android.content.Context
 import com.taskpulse.app.core.ExperimentConfig
 import kotlinx.coroutines.flow.Flow
 
 class TaskRepository(
     private val taskDao: TaskRecordDao
 ) {
-
+    companion object {
+        fun create(context: Context): TaskRepository =
+            TaskRepository(TaskPulseDatabase.getDatabase(context).taskRecordDao())
+    }
     suspend fun createExperiment(config: ExperimentConfig): String {
 
         val currentTime = System.currentTimeMillis()
