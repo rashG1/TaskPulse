@@ -7,7 +7,7 @@ import androidx.room.RoomDatabase
 
 @Database(
     entities = [TaskRecord::class],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class TaskPulseDatabase : RoomDatabase() {
@@ -27,7 +27,7 @@ abstract class TaskPulseDatabase : RoomDatabase() {
                     context.applicationContext,
                     TaskPulseDatabase::class.java,
                     "taskpulse_database"
-                ).build()
+                ).fallbackToDestructiveMigration().build()
 
                 INSTANCE = instance
                 instance

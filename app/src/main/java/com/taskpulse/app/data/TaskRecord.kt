@@ -1,12 +1,15 @@
 
 package com.taskpulse.app.data
 
+import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import com.taskpulse.app.utils.DeviceStateSnapshot
 import java.util.UUID
 
 @Entity(tableName = "task_records")
-data class TaskRecord(
+data class
+TaskRecord(
 
     @PrimaryKey
     val id: String = UUID.randomUUID().toString(),
@@ -20,5 +23,7 @@ data class TaskRecord(
     val batteryPercentageAfter: Int? = null,
     val screenState: String? = null,
     val batteryState: String? = null,
-    val status: String = "PENDING"
+    val status: String = "PENDING",
+    @Embedded(prefix = "device_")
+    val deviceState: DeviceStateSnapshot
 )
