@@ -28,6 +28,8 @@ TaskRecord(
     val batteryPercentageAfter: Int? = null,
     val screenState: String? = null,
     val batteryState: String? = null,
+    val scheduledAt: String? = null,
+    val actualAt: String? = null,
     val status: String = "PENDING",
     @Embedded(prefix = "device_")
     val deviceState: DeviceStateSnapshot

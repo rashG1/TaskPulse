@@ -7,7 +7,7 @@ import androidx.room.RoomDatabase
 
 @Database(
     entities = [TaskRecord::class],
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 abstract class TaskPulseDatabase : RoomDatabase() {

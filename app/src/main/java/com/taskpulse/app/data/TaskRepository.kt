@@ -50,6 +50,7 @@ class TaskRepository(
             taskName = config.taskName,
             schedulerType = config.schedulerType.name,
             createdAt = System.currentTimeMillis(),
+            actualAt = readable(System.currentTimeMillis()),
             t0Elapsed = t0,
             intervalMillis = intervalMillis,
             durationMillis = durationMillis,
@@ -81,13 +82,16 @@ class TaskRepository(
         val actualTime = SystemClock.elapsedRealtime()
         val scheduledTime = startRecord.t0Elapsed + targetIndex * startRecord.intervalMillis
         val delay = actualTime - scheduledTime
+        val now = System.currentTimeMillis()
         val state = deviceStateReader.read()
         val executionRecord = TaskRecord(
             experimentId = experimentId,
             eventType = "EXECUTED",
             taskName = startRecord.taskName,
             schedulerType = startRecord.schedulerType,
-            createdAt = System.currentTimeMillis(),
+            createdAt = now,
+            actualAt = readable(now),
+            scheduledAt = readable(now - delay),
             t0Elapsed = startRecord.t0Elapsed,
             scheduledTime = scheduledTime,
             actualExecutionTime = actualTime,
@@ -156,4 +160,7 @@ class TaskRepository(
     fun getAllExperiments(): Flow<List<TaskRecord>> {
         return taskDao.getAllTasks()
     }
+
+    private fun readable(ms: Long): String =
+        java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US).format(java.util.Date(ms))
 }
