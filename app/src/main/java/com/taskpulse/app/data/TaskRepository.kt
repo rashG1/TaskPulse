@@ -8,6 +8,7 @@ import com.taskpulse.app.core.ExecutionResult
 import com.taskpulse.app.core.ExperimentConfig
 import com.taskpulse.app.core.ExperimentStart
 import com.taskpulse.app.utils.DeviceStateReader
+import com.taskpulse.app.utils.readableTime
 import kotlinx.coroutines.flow.Flow
 
 class TaskRepository(
@@ -40,7 +41,7 @@ class TaskRepository(
             condition = config.condition.name,
             repetition = config.repetition,
             createdAt = System.currentTimeMillis(),
-            actualAt = readable(System.currentTimeMillis()),
+            actualAt = readableTime(System.currentTimeMillis()),
             t0Elapsed = t0,
             intervalMillis = intervalMillis,
             durationMillis = durationMillis,
@@ -77,8 +78,8 @@ class TaskRepository(
             condition = startRecord.condition,
             repetition = startRecord.repetition,
             createdAt = now,
-            actualAt = readable(now),
-            scheduledAt = readable(now - delay),
+            actualAt = readableTime(now),
+            scheduledAt = readableTime(now - delay),
             t0Elapsed = startRecord.t0Elapsed,
             scheduledTime = scheduledTime,
             actualExecutionTime = actualTime,
@@ -119,7 +120,7 @@ class TaskRepository(
             condition = startRecord.condition,
             repetition = startRecord.repetition,
             createdAt = System.currentTimeMillis(),
-            actualAt = readable(System.currentTimeMillis()),
+            actualAt = readableTime(System.currentTimeMillis()),
             t0Elapsed = startRecord.t0Elapsed,
             intervalMillis = startRecord.intervalMillis,
             durationMillis = startRecord.durationMillis,
@@ -136,7 +137,4 @@ class TaskRepository(
     fun getAllExperiments(): Flow<List<TaskRecord>> {
         return taskDao.getAllTasks()
     }
-
-    private fun readable(ms: Long): String =
-        java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US).format(java.util.Date(ms))
 }
