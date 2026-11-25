@@ -47,8 +47,8 @@ class TaskAlarmReceiver : BroadcastReceiver() {
                     )
 
                 } else {
-//                    scheduler.cancel(experimentId)
-//                    repository.stopExperiment(experimentId)
+                    scheduler.cancel(experimentId)
+                    repository.stopExperiment(experimentId)
                     Log.d(
                         "TaskPulse",
                         "Experiment completed"

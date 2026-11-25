@@ -3,6 +3,7 @@ package com.taskpulse.app.data
 
 import android.content.Context
 import android.os.SystemClock
+import android.util.Log
 import com.taskpulse.app.core.ExperimentConfig
 import com.taskpulse.app.utils.DeviceStateReader
 import kotlinx.coroutines.flow.Flow
@@ -67,7 +68,6 @@ class TaskRepository(
         return ExperimentStart(
             experimentId = experimentId,
             t0Elapsed = t0,
-
             intervalMillis = intervalMillis
         )
     }
@@ -105,11 +105,8 @@ class TaskRepository(
         taskDao.insertTask(executionRecord)
 
         val nextIndex = targetIndex + 1
-
         val nextTarget:Long = startRecord.t0Elapsed + nextIndex * startRecord.intervalMillis
-
         val experimentEnd:Long = startRecord.t0Elapsed + startRecord.durationMillis
-
         val hasNext : Boolean = nextTarget <= experimentEnd
 
         return ExecutionResult(
@@ -119,38 +116,44 @@ class TaskRepository(
         )
     }
 
-//    suspend fun stopExperiment(experimentId: String) {
-//
-//        val records = taskDao.getRecordsForExperimentOnce(experimentId)
-//
-//        val startRecord = records.firstOrNull {
-//            it.eventType == "STARTED"
-//        } ?: return
-//
-//        if (records.any { it.eventType == "STOPPED" }) {
-//            return
-//        }
-//
-//        val stopRecord = TaskRecord(
-//            experimentId = experimentId,
-//            eventType = "STOPPED",
-//            taskName = startRecord.taskName,
-//            schedulerType = startRecord.schedulerType,
-//            createdAt = System.currentTimeMillis(),
-//            t0Elapsed = startRecord.t0Elapsed,
-//            intervalMillis = startRecord.intervalMillis,
-//            durationMillis = startRecord.durationMillis,
-//            deviceState = startRecord.deviceState,
-////            phone = startRecord.phone,
-////            batterySetting = startRecord.batterySetting,
-////            repetition = startRecord.repetition,
-////            deviceSnapshot = deviceStateReader.read()
-//        )
-//
-//        taskDao.insertTask(stopRecord)
-//    }
-//
-//    fun getAllExperiments(): Flow<List<TaskRecord>> {
-//        return taskDao.getAllRecords()
-//    }
+    suspend fun stopExperiment(experimentId: String) {
+
+        val startRecord = taskDao.getActiveExperiment(experimentId)  ?: return
+
+        val alreadyStopped: Boolean=taskDao.verifyLivenessOfExperiment(experimentId,"STOPPED")
+        if(alreadyStopped){
+             Log.d("TaskPulse","Already has stopped the event")
+             return
+        }
+        val stopRecord = TaskRecord(
+            experimentId = experimentId,
+            eventType = "STOPPED",
+            taskName = startRecord.taskName,
+            schedulerType = startRecord.schedulerType,
+            createdAt = System.currentTimeMillis(),
+            t0Elapsed = startRecord.t0Elapsed,
+            intervalMillis = startRecord.intervalMillis,
+            durationMillis = startRecord.durationMillis,
+            deviceState = startRecord.deviceState,
+//            phone = startRecord.phone,
+//            batterySetting = startRecord.batterySetting,
+//            repetition = startRecord.repetition,
+//            deviceSnapshot = deviceStateReader.read()
+
+            scheduledTime = startRecord.scheduledTime,
+            actualExecutionTime = startRecord.actualExecutionTime,
+            executionDelayMillis = startRecord.executionDelayMillis,
+//            batteryPercentageBefore = TODO(),
+//            batteryPercentageAfter = TODO(),
+//            screenState = TODO(),
+//            batteryState = TODO(),
+//            status = TODO()
+        )
+
+        taskDao.insertTask(stopRecord)
+    }
+
+    fun getAllExperiments(): Flow<List<TaskRecord>> {
+        return taskDao.getAllTasks()
+    }
 }

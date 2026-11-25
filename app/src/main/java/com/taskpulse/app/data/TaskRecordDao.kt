@@ -21,4 +21,7 @@ interface TaskRecordDao {
     @Query("""SELECT * FROM task_records WHERE experimentId = :experimentId AND eventType = 'STARTED' AND status = 'ACTIVE'LIMIT 1""")
     suspend fun getActiveExperiment(experimentId: String): TaskRecord?
 
+
+    @Query("SELECT EXISTS(SELECT 1 FROM task_records WHERE experimentId=:experimentId AND eventType=:eventType AND status='ACTIVE')")
+    suspend fun verifyLivenessOfExperiment(experimentId: String,eventType: String): Boolean
 }
