@@ -47,8 +47,9 @@ class TaskRepository(
         val record = TaskRecord(
             experimentId = experimentId,
             eventType = "STARTED",
-            taskName = config.taskName,
             schedulerType = config.schedulerType.name,
+            condition = config.condition.name,
+            repetition = config.repetition,
             createdAt = System.currentTimeMillis(),
             actualAt = readable(System.currentTimeMillis()),
             t0Elapsed = t0,
@@ -56,10 +57,6 @@ class TaskRepository(
             durationMillis = durationMillis,
             status="ACTIVE",
             deviceState = state,
-//            phone = config.phone.name,
-//            batterySetting = config.batterySetting.name,
-//            repetition = config.repetition,
-//            deviceSnapshot = state
             scheduledTime =t0+intervalMillis
 
         )
@@ -87,8 +84,9 @@ class TaskRepository(
         val executionRecord = TaskRecord(
             experimentId = experimentId,
             eventType = "EXECUTED",
-            taskName = startRecord.taskName,
             schedulerType = startRecord.schedulerType,
+            condition = startRecord.condition,
+            repetition = startRecord.repetition,
             createdAt = now,
             actualAt = readable(now),
             scheduledAt = readable(now - delay),
@@ -96,14 +94,10 @@ class TaskRepository(
             scheduledTime = scheduledTime,
             actualExecutionTime = actualTime,
             executionDelayMillis = delay,
-//            targetIndex = targetIndex,
+            targetIndex = targetIndex,
             intervalMillis = startRecord.intervalMillis,
             durationMillis = startRecord.durationMillis,
-            deviceState = startRecord.deviceState,
-//            phone = startRecord.phone,
-//            batterySetting = startRecord.batterySetting,
-//            repetition = startRecord.repetition,
-//            deviceSnapshot = state
+            deviceState = state,
         )
 
         taskDao.insertTask(executionRecord)
@@ -132,25 +126,19 @@ class TaskRepository(
         val stopRecord = TaskRecord(
             experimentId = experimentId,
             eventType = "STOPPED",
-            taskName = startRecord.taskName,
             schedulerType = startRecord.schedulerType,
+            condition = startRecord.condition,
+            repetition = startRecord.repetition,
             createdAt = System.currentTimeMillis(),
+            actualAt = readable(System.currentTimeMillis()),
             t0Elapsed = startRecord.t0Elapsed,
             intervalMillis = startRecord.intervalMillis,
             durationMillis = startRecord.durationMillis,
-            deviceState = startRecord.deviceState,
-//            phone = startRecord.phone,
-//            batterySetting = startRecord.batterySetting,
-//            repetition = startRecord.repetition,
-//            deviceSnapshot = deviceStateReader.read()
+            deviceState = deviceStateReader.read(),
 
             scheduledTime = startRecord.scheduledTime,
             actualExecutionTime = startRecord.actualExecutionTime,
             executionDelayMillis = startRecord.executionDelayMillis,
-//            batteryPercentageBefore = TODO(),
-//            batteryPercentageAfter = TODO(),
-//            screenState = TODO(),
-//            batteryState = TODO(),
 //            status = TODO()
         )
 

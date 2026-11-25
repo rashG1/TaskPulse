@@ -28,19 +28,23 @@ import androidx.compose.ui.unit.sp
 import com.taskpulse.app.core.SchedulerType
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.taskpulse.app.core.ExperimentConfig
+import com.taskpulse.app.core.DeviceCondition
 import kotlin.Long
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExperimentScreen( viewModel: ExperimentViewModel = viewModel()) {
 
-    var taskName by remember { mutableStateOf("") }
     var selectedScheduler by remember {
         mutableStateOf(SchedulerType.ALARM_MANAGER)
     }
 
     var intervalMinutes by remember { mutableStateOf("15") }
     var durationMinutes by remember {mutableStateOf("30")  }
+    var condition by remember { mutableStateOf(DeviceCondition.S1_ACTIVE) }
+    var repetition by remember { mutableStateOf(1) }
+    val interval = intervalMinutes.toLongOrNull() ?: 0
+    val duration = durationMinutes.toLongOrNull() ?: 0
     var expanded by remember { mutableStateOf(false) }
 
 
@@ -89,18 +93,6 @@ fun ExperimentScreen( viewModel: ExperimentViewModel = viewModel()) {
                     Text("Task Configuration")
 
                     OutlinedTextField(
-                        value = taskName,
-                        onValueChange = {
-                            taskName = it
-                        },
-                        label = {
-                            Text("Task Name")
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true
-                    )
-
-                    OutlinedTextField(
                         value = intervalMinutes,
                         onValueChange = {
                             intervalMinutes = it
@@ -137,6 +129,22 @@ fun ExperimentScreen( viewModel: ExperimentViewModel = viewModel()) {
                         label = "Scheduling Mechanism",
                         modifier = Modifier.fillMaxWidth()
                     )
+                    GenericDropdown(
+                        items = DeviceCondition.entries,
+                        selectedItem = condition,
+                        onItemSelected = { condition = it },
+                        itemLabel = { it.name },
+                        label = "Device State",
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    GenericDropdown(
+                        items = listOf(1, 2, 3),
+                        selectedItem = repetition,
+                        onItemSelected = { repetition = it },
+                        itemLabel = { it.toString() },
+                        label = "Repetition",
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
             }
 
@@ -167,15 +175,16 @@ fun ExperimentScreen( viewModel: ExperimentViewModel = viewModel()) {
             Button(
                 onClick = {
                  val config = ExperimentConfig(
-                     taskName = taskName,
                      schedulerType = selectedScheduler,
-                     intervalMinutes=intervalMinutes.toLong(),
-                     durationMinutes=durationMinutes.toLong()
+                     condition = condition,
+                     repetition = repetition,
+                     intervalMinutes = interval,
+                     durationMinutes = duration
                  )
                     viewModel.startExperiment(config);
                 },
                 modifier = Modifier.fillMaxWidth(),
-                enabled = taskName.isNotBlank()
+                enabled = interval >= 1 && duration >= interval
             ) {
 
                 Text("Schedule Experiment")

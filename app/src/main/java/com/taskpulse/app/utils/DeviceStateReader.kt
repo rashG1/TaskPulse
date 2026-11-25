@@ -6,14 +6,12 @@ import android.content.IntentFilter
 import android.os.BatteryManager
 import android.os.Build
 import android.os.PowerManager
-import android.os.SystemClock
 import android.provider.Settings
 
 data class DeviceStateSnapshot(
-    val elapsedRealtime: Long,
-    val wallClockTime: Long,
+    val model: String,
+    val sdkInt: Int,
     val batteryPercentage: Int?,
-    val chargingStatus: String?,
     val plugType: String?,
     val screenState: String,
     val idleMode: Boolean,
@@ -42,16 +40,6 @@ class DeviceStateReader(context: Context) {
 
         val batteryPercentage =
             if (level >= 0 && scale > 0) (level * 100) / scale else null
-
-        val status = batteryIntent?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
-
-        val chargingStatus = when (status) {
-            BatteryManager.BATTERY_STATUS_CHARGING -> "CHARGING"
-            BatteryManager.BATTERY_STATUS_FULL -> "FULL"
-            BatteryManager.BATTERY_STATUS_DISCHARGING -> "DISCHARGING"
-            BatteryManager.BATTERY_STATUS_NOT_CHARGING -> "NOT_CHARGING"
-            else -> "UNKNOWN"
-        }
 
         val plugged = batteryIntent?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0
 
@@ -89,10 +77,9 @@ class DeviceStateReader(context: Context) {
         }
 
         return DeviceStateSnapshot(
-            elapsedRealtime = SystemClock.elapsedRealtime(),
-            wallClockTime = System.currentTimeMillis(),
+            model = Build.MODEL,
+            sdkInt = Build.VERSION.SDK_INT,
             batteryPercentage = batteryPercentage,
-            chargingStatus = chargingStatus,
             plugType = plugType,
             screenState = if (powerManager.isInteractive) "ON" else "OFF",
             idleMode = powerManager.isDeviceIdleMode,
