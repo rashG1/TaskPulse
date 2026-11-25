@@ -6,4 +6,8 @@ enum class SchedulerType {
     FOREGROUND_SERVICE
 }
 
-enum class DeviceCondition { S1_ACTIVE, S2_NATURAL_IDLE, S3_FORCED_DOZE }
+enum class DeviceCondition {
+    S1_ACTIVE,
+    S2_NATURAL_IDLE,
+    S3_FORCED_DOZE
+}

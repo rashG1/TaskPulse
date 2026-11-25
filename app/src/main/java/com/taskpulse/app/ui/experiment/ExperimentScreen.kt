@@ -148,29 +148,29 @@ fun ExperimentScreen( viewModel: ExperimentViewModel = viewModel()) {
                 }
             }
 
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                elevation = CardDefaults.cardElevation(
-                    defaultElevation = 2.dp
-                )
-            ) {
-
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-
-                    Text("Device Conditions")
-
-                    Text("Screen State: Screen Off")
-
-                    Text("Battery State: Unplugged")
-
-                    Text(
-                        text = "These are initial UI placeholders."
-                    )
-                }
-            }
+//            Card(
+//                modifier = Modifier.fillMaxWidth(),
+//                elevation = CardDefaults.cardElevation(
+//                    defaultElevation = 2.dp
+//                )
+//            ) {
+//
+////                Column(
+////                    modifier = Modifier.padding(16.dp),
+////                    verticalArrangement = Arrangement.spacedBy(12.dp)
+////                ) {
+////
+////                    Text("Device Conditions")
+////
+////                    Text("Screen State: Screen Off")
+////
+////                    Text("Battery State: Unplugged")
+////
+////                    Text(
+////                        text = "These are initial UI placeholders."
+////                    )
+////                }
+//            }
 
             Button(
                 onClick = {

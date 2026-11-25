@@ -4,22 +4,11 @@ package com.taskpulse.app.data
 import android.content.Context
 import android.os.SystemClock
 import android.util.Log
+import com.taskpulse.app.core.ExecutionResult
 import com.taskpulse.app.core.ExperimentConfig
+import com.taskpulse.app.core.ExperimentStart
 import com.taskpulse.app.utils.DeviceStateReader
 import kotlinx.coroutines.flow.Flow
-
-data class ExperimentStart(
-
-    val experimentId: String,
-    val t0Elapsed: Long,
-    val intervalMillis: Long
-)
-
-data class ExecutionResult(
-    val hasNextExecution: Boolean,
-    val nextTargetIndex: Int?,
-    val nextTargetTime: Long?
-)
 
 class TaskRepository(
     private val taskDao: TaskRecordDao,
@@ -135,11 +124,10 @@ class TaskRepository(
             intervalMillis = startRecord.intervalMillis,
             durationMillis = startRecord.durationMillis,
             deviceState = deviceStateReader.read(),
-
             scheduledTime = startRecord.scheduledTime,
             actualExecutionTime = startRecord.actualExecutionTime,
             executionDelayMillis = startRecord.executionDelayMillis,
-//            status = TODO()
+
         )
 
         taskDao.insertTask(stopRecord)

@@ -13,12 +13,9 @@ import androidx.room.RoomDatabase
 abstract class TaskPulseDatabase : RoomDatabase() {
 
     abstract fun taskRecordDao(): TaskRecordDao
-
     companion object {
-
         @Volatile
         private var INSTANCE: TaskPulseDatabase? = null
-
         fun getDatabase(context: Context): TaskPulseDatabase {
 
             return INSTANCE ?: synchronized(this) {

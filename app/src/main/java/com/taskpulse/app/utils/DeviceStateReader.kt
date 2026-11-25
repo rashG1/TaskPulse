@@ -7,20 +7,7 @@ import android.os.BatteryManager
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
-
-data class DeviceStateSnapshot(
-    val model: String,
-    val sdkInt: Int,
-    val batteryPercentage: Int?,
-    val plugType: String?,
-    val screenState: String,
-    val idleMode: Boolean,
-    val lightIdleMode: Boolean?,
-    val standbyBucket: String?,
-    val ignoringBatteryOptimizations: Boolean,
-    val powerSaveMode: Boolean,
-    val bootCount: Int?
-)
+import com.taskpulse.app.core.DeviceStateSnapshot
 
 class DeviceStateReader(context: Context) {
 

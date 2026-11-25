@@ -4,7 +4,7 @@ package com.taskpulse.app.data
 import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import com.taskpulse.app.utils.DeviceStateSnapshot
+import com.taskpulse.app.core.DeviceStateSnapshot
 import java.util.UUID
 
 @Entity(tableName = "task_records")
