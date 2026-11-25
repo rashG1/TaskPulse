@@ -13,9 +13,14 @@ TaskRecord(
 
     @PrimaryKey
     val id: String = UUID.randomUUID().toString(),
+    val experimentId: String,
+    val eventType: String,
     val taskName: String,
     val schedulerType: String,
     val createdAt: Long,
+    val t0Elapsed:Long,
+    val intervalMillis:Long,
+    val durationMillis:Long,
     val scheduledTime: Long,
     val actualExecutionTime: Long? = null,
     val executionDelayMillis: Long? = null,

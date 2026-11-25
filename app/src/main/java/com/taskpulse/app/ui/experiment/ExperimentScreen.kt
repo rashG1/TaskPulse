@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -21,11 +22,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.taskpulse.app.core.SchedulerType
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.taskpulse.app.core.ExperimentConfig
+import kotlin.Long
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExperimentScreen( viewModel: ExperimentViewModel = viewModel()) {
@@ -34,6 +38,9 @@ fun ExperimentScreen( viewModel: ExperimentViewModel = viewModel()) {
     var selectedScheduler by remember {
         mutableStateOf(SchedulerType.ALARM_MANAGER)
     }
+
+    var intervalMinutes by remember { mutableStateOf("15") }
+    var durationMinutes by remember {mutableStateOf("30")  }
     var expanded by remember { mutableStateOf(false) }
 
 
@@ -92,6 +99,35 @@ fun ExperimentScreen( viewModel: ExperimentViewModel = viewModel()) {
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true
                     )
+
+                    OutlinedTextField(
+                        value = intervalMinutes,
+                        onValueChange = {
+                            intervalMinutes = it
+                        },
+                        label = {
+                            Text("Schedule Time(Minutes)")
+                        },
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Number
+                        ),
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
+                    OutlinedTextField(
+                        value = durationMinutes,
+                        onValueChange = {
+                            durationMinutes = it
+                        },
+                        label = {
+                            Text("Experiment Time(Minutes)")
+                        },
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Number
+                        ),
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
 //add here
                     GenericDropdown(
                         items = SchedulerType.entries,
@@ -132,9 +168,11 @@ fun ExperimentScreen( viewModel: ExperimentViewModel = viewModel()) {
                 onClick = {
                  val config = ExperimentConfig(
                      taskName = taskName,
-                     schedulerType = selectedScheduler
+                     schedulerType = selectedScheduler,
+                     intervalMinutes=intervalMinutes.toLong(),
+                     durationMinutes=durationMinutes.toLong()
                  )
-                    viewModel.scheduleTask(config);
+                    viewModel.startExperiment(config);
                 },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = taskName.isNotBlank()

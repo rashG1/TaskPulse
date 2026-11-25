@@ -1,25 +1,48 @@
+
 package com.taskpulse.app.ui.experiment
 
 import android.app.Application
-import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.taskpulse.app.core.ExperimentConfig
 import com.taskpulse.app.data.TaskRepository
+import com.taskpulse.app.scheduler.AlarmScheduler
 import kotlinx.coroutines.launch
 
-class ExperimentViewModel(application: Application) : AndroidViewModel(application) {
+class ExperimentViewModel(
+    application: Application
+) : AndroidViewModel(application) {
 
     private val repository = TaskRepository.create(application)
+    private val alarmScheduler = AlarmScheduler(application)
 
-    val tasks = repository.getAllExperiments()
+    fun startExperiment(config: ExperimentConfig) {
 
-    fun scheduleTask(config: ExperimentConfig) {
         viewModelScope.launch {
-            val id = repository.createExperiment(config)
-            Log.d("TaskPulse", "Saved task $id (${config.schedulerType})")
+            val experiment = repository.startExperiment(config)
+            val firstTargetIndex = 1
+            val firstTargetTime = experiment.t0Elapsed + experiment.intervalMillis
+
+            when (config.schedulerType) {
+                com.taskpulse.app.core.SchedulerType.ALARM_MANAGER -> {
+                    alarmScheduler.schedule(
+                        experiment.experimentId,
+                        firstTargetIndex,
+                        firstTargetTime
+                    )
+                }
+
+                else -> {
+                    // Need to implemnt here
+                }
+            }
         }
     }
 
-
+//    fun stopExperiment(experimentId: String) {
+//        viewModelScope.launch {
+//            alarmScheduler.cancel(experimentId)
+//            repository.stopExperiment(experimentId)
+//        }
+//    }
 }
