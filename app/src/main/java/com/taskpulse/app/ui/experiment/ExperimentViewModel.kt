@@ -5,6 +5,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.taskpulse.app.core.ExperimentConfig
+import com.taskpulse.app.core.SchedulerType
 import com.taskpulse.app.data.TaskRepository
 import com.taskpulse.app.scheduler.AlarmScheduler
 import kotlinx.coroutines.launch
@@ -17,6 +18,13 @@ class ExperimentViewModel(
     private val alarmScheduler = AlarmScheduler(application)
 
     fun startExperiment(config: ExperimentConfig) {
+
+        if (config.schedulerType == SchedulerType.ALARM_MANAGER &&
+            !alarmScheduler.hasExactAlarmPermission()
+        ) {
+            alarmScheduler.requestExactAlarmPermission()
+            return
+        }
 
         viewModelScope.launch {
             val experiment = repository.startExperiment(config)
