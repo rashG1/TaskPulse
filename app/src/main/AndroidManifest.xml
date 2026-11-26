@@ -12,6 +12,12 @@
     <!-- Reported in the proposal's metrics; shown to the user as a trial precondition. -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
+    <!-- Foreground service. The type permission is only checked on Android 14+,
+         but targetSdk 35 requires it to be declared. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <application
         android:allowBackup="false"
         android:label="@string/app_name"
@@ -29,12 +35,19 @@
             </intent-filter>
         </activity>
 
-        <!-- Mechanism 1 of 3: AlarmManager. WorkManager and the foreground
-             service are added once this one is measuring correctly. -->
         <receiver
             android:name=".receiver.TaskAlarmReceiver"
             android:enabled="true"
             android:exported="false" />
+
+        <service
+            android:name=".service.TaskForegroundService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Research: periodic background task timing measurement" />
+        </service>
 
     </application>
 
