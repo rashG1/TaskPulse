@@ -1,4 +1,3 @@
-
 package com.taskpulse.app.data
 
 import android.content.Context
@@ -28,11 +27,10 @@ class TaskRepository(
     suspend fun startExperiment(
         config: ExperimentConfig
     ): ExperimentStart {
-
         val experimentId = java.util.UUID.randomUUID().toString()
         val t0 = SystemClock.elapsedRealtime()
         val intervalMillis = config.intervalMinutes * 60_000L
-        val durationMillis =config.durationMinutes * 60_000L
+        val durationMillis = config.durationMinutes * 60_000L
         val state = deviceStateReader.read()
         val record = TaskRecord(
             experimentId = experimentId,
@@ -45,14 +43,11 @@ class TaskRepository(
             t0Elapsed = t0,
             intervalMillis = intervalMillis,
             durationMillis = durationMillis,
-            status="ACTIVE",
+            status = "ACTIVE",
             deviceState = state,
-            scheduledTime =t0+intervalMillis
-
+            scheduledTime = t0 + intervalMillis
         )
-
         taskDao.insertTask(record)
-
         return ExperimentStart(
             experimentId = experimentId,
             t0Elapsed = t0,
@@ -64,7 +59,6 @@ class TaskRepository(
         experimentId: String,
         targetIndex: Int
     ): ExecutionResult {
-
         val startRecord = taskDao.getActiveExperiment(experimentId) ?: throw IllegalStateException("No active experiment")
         val actualTime = SystemClock.elapsedRealtime()
         val scheduledTime = startRecord.t0Elapsed + targetIndex * startRecord.intervalMillis
@@ -89,14 +83,11 @@ class TaskRepository(
             durationMillis = startRecord.durationMillis,
             deviceState = state,
         )
-
         taskDao.insertTask(executionRecord)
-
-        val nextIndex = targetIndex + 1
-        val nextTarget:Long = startRecord.t0Elapsed + nextIndex * startRecord.intervalMillis
-        val experimentEnd:Long = startRecord.t0Elapsed + startRecord.durationMillis
-        val hasNext : Boolean = nextTarget <= experimentEnd
-
+        val nextIndex = maxOf(targetIndex + 1, ((actualTime - startRecord.t0Elapsed) / startRecord.intervalMillis + 1).toInt())
+        val nextTarget: Long = startRecord.t0Elapsed + nextIndex * startRecord.intervalMillis
+        val experimentEnd: Long = startRecord.t0Elapsed + startRecord.durationMillis
+        val hasNext: Boolean = nextTarget <= experimentEnd
         return ExecutionResult(
             hasNextExecution = hasNext,
             nextTargetIndex = if (hasNext) nextIndex else null,
@@ -105,13 +96,11 @@ class TaskRepository(
     }
 
     suspend fun stopExperiment(experimentId: String) {
-
-        val startRecord = taskDao.getActiveExperiment(experimentId)  ?: return
-
-        val alreadyStopped: Boolean=taskDao.verifyLivenessOfExperiment(experimentId,"STOPPED")
-        if(alreadyStopped){
-             Log.d("TaskPulse","Already has stopped the event")
-             return
+        val startRecord = taskDao.getActiveExperiment(experimentId) ?: return
+        val alreadyStopped: Boolean = taskDao.verifyLivenessOfExperiment(experimentId, "STOPPED")
+        if (alreadyStopped) {
+            Log.d("TaskPulse", "Already has stopped the event")
+            return
         }
         val stopRecord = TaskRecord(
             experimentId = experimentId,
@@ -128,9 +117,7 @@ class TaskRepository(
             scheduledTime = startRecord.scheduledTime,
             actualExecutionTime = startRecord.actualExecutionTime,
             executionDelayMillis = startRecord.executionDelayMillis,
-
         )
-
         taskDao.insertTask(stopRecord)
     }
 
