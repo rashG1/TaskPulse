@@ -7,6 +7,7 @@ import com.taskpulse.app.core.ExperimentConfig
 import com.taskpulse.app.core.SchedulerType
 import com.taskpulse.app.data.TaskRepository
 import com.taskpulse.app.scheduler.AlarmScheduler
+import com.taskpulse.app.scheduler.WorkManagerScheduler
 import com.taskpulse.app.scheduler.ForegroundServiceScheduler
 import kotlinx.coroutines.launch
 
@@ -17,6 +18,8 @@ class ExperimentViewModel(
     private val repository = TaskRepository.create(application)
     private val alarmScheduler = AlarmScheduler(application)
     private val foregroundServiceScheduler = ForegroundServiceScheduler(application)
+
+    private val workManagerScheduler = WorkManagerScheduler(application)
 
     fun startExperiment(config: ExperimentConfig) {
         if (config.schedulerType == SchedulerType.ALARM_MANAGER &&
@@ -45,8 +48,13 @@ class ExperimentViewModel(
                         durationMillis = config.durationMinutes * 60_000L
                     )
                 }
-                else -> {
-                    // Need to implemnt here
+                SchedulerType.WORK_MANAGER -> {
+                        workManagerScheduler.start(
+                            experimentId = experiment.experimentId,
+                            t0Elapsed = experiment.t0Elapsed,
+                            intervalMillis = experiment.intervalMillis,
+                            durationMillis = config.durationMinutes * 60_000L
+                        )
                 }
             }
         }
