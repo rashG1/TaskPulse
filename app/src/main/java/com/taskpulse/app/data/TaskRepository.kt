@@ -1,4 +1,3 @@
-
 package com.taskpulse.app.data
 
 import android.content.Context
@@ -8,6 +7,7 @@ import com.taskpulse.app.core.ExecutionResult
 import com.taskpulse.app.core.ExperimentConfig
 import com.taskpulse.app.core.ExperimentStart
 import com.taskpulse.app.utils.DeviceStateReader
+import com.taskpulse.app.utils.readableTime
 import kotlinx.coroutines.flow.Flow
 
 class TaskRepository(
@@ -27,11 +27,10 @@ class TaskRepository(
     suspend fun startExperiment(
         config: ExperimentConfig
     ): ExperimentStart {
-
         val experimentId = java.util.UUID.randomUUID().toString()
         val t0 = SystemClock.elapsedRealtime()
         val intervalMillis = config.intervalMinutes * 60_000L
-        val durationMillis =config.durationMinutes * 60_000L
+        val durationMillis = config.durationMinutes * 60_000L
         val state = deviceStateReader.read()
         val record = TaskRecord(
             experimentId = experimentId,
@@ -40,18 +39,15 @@ class TaskRepository(
             condition = config.condition.name,
             repetition = config.repetition,
             createdAt = System.currentTimeMillis(),
-            actualAt = readable(System.currentTimeMillis()),
+            actualAt = readableTime(System.currentTimeMillis()),
             t0Elapsed = t0,
             intervalMillis = intervalMillis,
             durationMillis = durationMillis,
-            status="ACTIVE",
+            status = "ACTIVE",
             deviceState = state,
-            scheduledTime =t0+intervalMillis
-
+            scheduledTime = t0 + intervalMillis
         )
-
         taskDao.insertTask(record)
-
         return ExperimentStart(
             experimentId = experimentId,
             t0Elapsed = t0,
@@ -63,7 +59,6 @@ class TaskRepository(
         experimentId: String,
         targetIndex: Int
     ): ExecutionResult {
-
         val startRecord = taskDao.getActiveExperiment(experimentId) ?: throw IllegalStateException("No active experiment")
         val actualTime = SystemClock.elapsedRealtime()
         val scheduledTime = startRecord.t0Elapsed + targetIndex * startRecord.intervalMillis
@@ -77,8 +72,8 @@ class TaskRepository(
             condition = startRecord.condition,
             repetition = startRecord.repetition,
             createdAt = now,
-            actualAt = readable(now),
-            scheduledAt = readable(now - delay),
+            actualAt = readableTime(now),
+            scheduledAt = readableTime(now - delay),
             t0Elapsed = startRecord.t0Elapsed,
             scheduledTime = scheduledTime,
             actualExecutionTime = actualTime,
@@ -88,14 +83,11 @@ class TaskRepository(
             durationMillis = startRecord.durationMillis,
             deviceState = state,
         )
-
         taskDao.insertTask(executionRecord)
-
-        val nextIndex = targetIndex + 1
-        val nextTarget:Long = startRecord.t0Elapsed + nextIndex * startRecord.intervalMillis
-        val experimentEnd:Long = startRecord.t0Elapsed + startRecord.durationMillis
-        val hasNext : Boolean = nextTarget <= experimentEnd
-
+        val nextIndex = maxOf(targetIndex + 1, ((actualTime - startRecord.t0Elapsed) / startRecord.intervalMillis + 1).toInt())
+        val nextTarget: Long = startRecord.t0Elapsed + nextIndex * startRecord.intervalMillis
+        val experimentEnd: Long = startRecord.t0Elapsed + startRecord.durationMillis
+        val hasNext: Boolean = nextTarget <= experimentEnd
         return ExecutionResult(
             hasNextExecution = hasNext,
             nextTargetIndex = if (hasNext) nextIndex else null,
@@ -104,13 +96,11 @@ class TaskRepository(
     }
 
     suspend fun stopExperiment(experimentId: String) {
-
-        val startRecord = taskDao.getActiveExperiment(experimentId)  ?: return
-
-        val alreadyStopped: Boolean=taskDao.verifyLivenessOfExperiment(experimentId,"STOPPED")
-        if(alreadyStopped){
-             Log.d("TaskPulse","Already has stopped the event")
-             return
+        val startRecord = taskDao.getActiveExperiment(experimentId) ?: return
+        val alreadyStopped: Boolean = taskDao.verifyLivenessOfExperiment(experimentId, "STOPPED")
+        if (alreadyStopped) {
+            Log.d("TaskPulse", "Already has stopped the event")
+            return
         }
         val stopRecord = TaskRecord(
             experimentId = experimentId,
@@ -119,7 +109,7 @@ class TaskRepository(
             condition = startRecord.condition,
             repetition = startRecord.repetition,
             createdAt = System.currentTimeMillis(),
-            actualAt = readable(System.currentTimeMillis()),
+            actualAt = readableTime(System.currentTimeMillis()),
             t0Elapsed = startRecord.t0Elapsed,
             intervalMillis = startRecord.intervalMillis,
             durationMillis = startRecord.durationMillis,
@@ -127,16 +117,11 @@ class TaskRepository(
             scheduledTime = startRecord.scheduledTime,
             actualExecutionTime = startRecord.actualExecutionTime,
             executionDelayMillis = startRecord.executionDelayMillis,
-
         )
-
         taskDao.insertTask(stopRecord)
     }
 
     fun getAllExperiments(): Flow<List<TaskRecord>> {
         return taskDao.getAllTasks()
     }
-
-    private fun readable(ms: Long): String =
-        java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US).format(java.util.Date(ms))
 }
