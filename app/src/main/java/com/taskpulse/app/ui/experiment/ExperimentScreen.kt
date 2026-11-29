@@ -29,7 +29,12 @@ import com.taskpulse.app.core.SchedulerType
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.taskpulse.app.core.ExperimentConfig
 import com.taskpulse.app.core.DeviceCondition
-import kotlin.Long
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -45,18 +50,21 @@ fun ExperimentScreen( viewModel: ExperimentViewModel = viewModel()) {
     var repetition by remember { mutableStateOf(1) }
     val interval = intervalMinutes.toLongOrNull() ?: 0
     val duration = durationMinutes.toLongOrNull() ?: 0
-    var expanded by remember { mutableStateOf(false) }
+
+    val snackbarHostState = remember { SnackbarHostState() }
+    val message by viewModel.message.collectAsState()
+    LaunchedEffect(message) {
+        message?.let {
+            snackbarHostState.showSnackbar(it)
+            viewModel.clearMessage()
+        }
+    }
 
 
 
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text("TaskPulse - Experiment")
-                }
-            )
-        }
+        topBar = { TopAppBar(title = { Text("TaskPulse - Experiment") }) },
+        snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { paddingValues ->
 
         Column(
@@ -120,7 +128,6 @@ fun ExperimentScreen( viewModel: ExperimentViewModel = viewModel()) {
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true
                     )
-//add here
                     GenericDropdown(
                         items = SchedulerType.entries,
                         selectedItem = selectedScheduler,
@@ -146,6 +153,54 @@ fun ExperimentScreen( viewModel: ExperimentViewModel = viewModel()) {
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
+            }
+
+            // ---- Running experiment + Stop (issue #4) ----
+            val running by viewModel.runningExperiment.collectAsState()
+            var showStopDialog by remember { mutableStateOf(false) }
+
+            running?.let { exp ->
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer
+                    )
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text("Experiment running", fontSize = 18.sp)
+                        Text("${exp.schedulerType} · ${exp.condition} · rep ${exp.repetition}")
+                        Text("Started ${exp.actualAt}")
+                        Button(
+                            onClick = { showStopDialog = true },
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.error
+                            )
+                        ) {
+                            Text("Stop Experiment")
+                        }
+                    }
+                }
+            }
+
+            if (showStopDialog) {
+                AlertDialog(
+                    onDismissRequest = { showStopDialog = false },
+                    title = { Text("Stop experiment?") },
+                    text = { Text("This cancels all scheduled runs and ends the trial. It can't be resumed.") },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            viewModel.stopExperiment()
+                            showStopDialog = false
+                        }) { Text("Stop") }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showStopDialog = false }) { Text("Cancel") }
+                    }
+                )
             }
 
 //            Card(
@@ -184,7 +239,7 @@ fun ExperimentScreen( viewModel: ExperimentViewModel = viewModel()) {
                     viewModel.startExperiment(config);
                 },
                 modifier = Modifier.fillMaxWidth(),
-                enabled = interval >= 1 && duration >= interval
+                enabled = interval >= 1 && duration >= interval && running == null
             ) {
 
                 Text("Schedule Experiment")

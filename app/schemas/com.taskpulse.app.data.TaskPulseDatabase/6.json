@@ -1,0 +1,196 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 6,
+    "identityHash": "faa67cce926f8ea7c2c68cda0d25bb25",
+    "entities": [
+      {
+        "tableName": "task_records",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `experimentId` TEXT NOT NULL, `eventType` TEXT NOT NULL, `schedulerType` TEXT NOT NULL, `condition` TEXT NOT NULL, `repetition` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL, `t0Elapsed` INTEGER NOT NULL, `intervalMillis` INTEGER NOT NULL, `durationMillis` INTEGER NOT NULL, `targetIndex` INTEGER, `scheduledTime` INTEGER NOT NULL, `actualExecutionTime` INTEGER, `executionDelayMillis` INTEGER, `scheduledAt` TEXT, `actualAt` TEXT, `status` TEXT NOT NULL, `device_model` TEXT NOT NULL, `device_sdkInt` INTEGER NOT NULL, `device_batteryPercentage` INTEGER, `device_plugType` TEXT, `device_screenState` TEXT NOT NULL, `device_idleMode` INTEGER NOT NULL, `device_lightIdleMode` INTEGER, `device_standbyBucket` TEXT, `device_ignoringBatteryOptimizations` INTEGER NOT NULL, `device_powerSaveMode` INTEGER NOT NULL, `device_bootCount` INTEGER, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "experimentId",
+            "columnName": "experimentId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "eventType",
+            "columnName": "eventType",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "schedulerType",
+            "columnName": "schedulerType",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "condition",
+            "columnName": "condition",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "repetition",
+            "columnName": "repetition",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "createdAt",
+            "columnName": "createdAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "t0Elapsed",
+            "columnName": "t0Elapsed",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "intervalMillis",
+            "columnName": "intervalMillis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "durationMillis",
+            "columnName": "durationMillis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "targetIndex",
+            "columnName": "targetIndex",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "scheduledTime",
+            "columnName": "scheduledTime",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "actualExecutionTime",
+            "columnName": "actualExecutionTime",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "executionDelayMillis",
+            "columnName": "executionDelayMillis",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "scheduledAt",
+            "columnName": "scheduledAt",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "actualAt",
+            "columnName": "actualAt",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "status",
+            "columnName": "status",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "deviceState.model",
+            "columnName": "device_model",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "deviceState.sdkInt",
+            "columnName": "device_sdkInt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "deviceState.batteryPercentage",
+            "columnName": "device_batteryPercentage",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "deviceState.plugType",
+            "columnName": "device_plugType",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "deviceState.screenState",
+            "columnName": "device_screenState",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "deviceState.idleMode",
+            "columnName": "device_idleMode",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "deviceState.lightIdleMode",
+            "columnName": "device_lightIdleMode",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "deviceState.standbyBucket",
+            "columnName": "device_standbyBucket",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "deviceState.ignoringBatteryOptimizations",
+            "columnName": "device_ignoringBatteryOptimizations",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "deviceState.powerSaveMode",
+            "columnName": "device_powerSaveMode",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "deviceState.bootCount",
+            "columnName": "device_bootCount",
+            "affinity": "INTEGER",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [],
+        "foreignKeys": []
+      }
+    ],
+    "views": [],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'faa67cce926f8ea7c2c68cda0d25bb25')"
+    ]
+  }
+}
