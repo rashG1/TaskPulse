@@ -35,6 +35,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.OutlinedButton
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -243,6 +244,13 @@ fun ExperimentScreen( viewModel: ExperimentViewModel = viewModel()) {
             ) {
 
                 Text("Schedule Experiment")
+            }
+
+            OutlinedButton(
+                onClick = { viewModel.exportCsv() },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Export CSV")
             }
 
             Spacer(modifier = Modifier.height(16.dp))

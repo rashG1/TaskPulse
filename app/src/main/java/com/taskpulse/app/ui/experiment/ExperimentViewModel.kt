@@ -16,6 +16,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import com.taskpulse.app.utils.CsvExporter
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 
 class ExperimentViewModel(
@@ -108,6 +111,20 @@ class ExperimentViewModel(
             }
 
             _message.value = "Experiment stopped."   // last line inside launch
+        }
+    }
+
+    fun exportCsv() {
+        viewModelScope.launch {
+            try {
+                val records = repository.getAllRecords()
+                val location = withContext(Dispatchers.IO) {
+                    CsvExporter.export(getApplication(), records)
+                }
+                _message.value = "Exported ${records.size} rows to $location"
+            } catch (e: Exception) {
+                _message.value = "Export failed: ${e.message}"
+            }
         }
     }
 }
