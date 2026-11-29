@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import com.taskpulse.app.utils.CsvExporter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.taskpulse.app.utils.needsNotificationPermission
 
 
 class ExperimentViewModel(
@@ -81,8 +82,11 @@ class ExperimentViewModel(
                         )
                     }
                 }
+                val hiddenNote = if (config.schedulerType == SchedulerType.FOREGROUND_SERVICE &&
+                    needsNotificationPermission(getApplication<Application>())
+                ) " (notification hidden: permission off)" else ""
                 _message.value = "✓ Experiment scheduled: ${config.schedulerType.name}, " +
-                        "${config.condition.name}, rep ${config.repetition}"
+                        "${config.condition.name}, rep ${config.repetition}$hiddenNote"
             } catch (e: Exception) {
                 startedId?.let { repository.stopExperiment(it) }   // don't leave an orphan behind
                 _message.value = "Couldn't schedule the experiment: ${e.message}"
@@ -119,7 +123,7 @@ class ExperimentViewModel(
             try {
                 val records = repository.getAllRecords()
                 val location = withContext(Dispatchers.IO) {
-                    CsvExporter.export(getApplication(), records)
+                    CsvExporter.export(getApplication<Application>(), records)
                 }
                 _message.value = "Exported ${records.size} rows to $location"
             } catch (e: Exception) {
