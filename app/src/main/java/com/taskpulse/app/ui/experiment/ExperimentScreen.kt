@@ -36,6 +36,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.OutlinedButton
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import com.taskpulse.app.utils.needsNotificationPermission
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,6 +59,13 @@ fun ExperimentScreen( viewModel: ExperimentViewModel = viewModel()) {
 
     val snackbarHostState = remember { SnackbarHostState() }
     val message by viewModel.message.collectAsState()
+    val context = LocalContext.current
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { _ ->
+        // Start either way: the service runs without the permission, only its notification is hidden
+        viewModel.takePendingExperiment()?.let { viewModel.startExperiment(it) }
+    }
     LaunchedEffect(message) {
         message?.let {
             snackbarHostState.showSnackbar(it)
@@ -237,7 +249,12 @@ fun ExperimentScreen( viewModel: ExperimentViewModel = viewModel()) {
                      intervalMinutes = interval,
                      durationMinutes = duration
                  )
-                    viewModel.startExperiment(config);
+                    if (config.schedulerType == SchedulerType.FOREGROUND_SERVICE && needsNotificationPermission(context)) {
+                        viewModel.savePendingExperiment(config)
+                        notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    } else {
+                        viewModel.startExperiment(config)
+                    }
                 },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = interval >= 1 && duration >= interval && running == null
