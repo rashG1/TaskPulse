@@ -2,9 +2,11 @@ package com.taskpulse.app.ui.experiment
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.taskpulse.app.core.ExperimentConfig
 import com.taskpulse.app.core.SchedulerType
+import com.taskpulse.app.core.DeviceCondition
 import com.taskpulse.app.data.TaskRepository
 import com.taskpulse.app.scheduler.AlarmScheduler
 import com.taskpulse.app.scheduler.WorkManagerScheduler
@@ -23,7 +25,8 @@ import com.taskpulse.app.utils.needsNotificationPermission
 
 
 class ExperimentViewModel(
-    application: Application
+    application: Application,
+    private val savedStateHandle: SavedStateHandle
 ) : AndroidViewModel(application) {
 
     private val repository = TaskRepository.create(application)
@@ -40,6 +43,40 @@ class ExperimentViewModel(
     private val _message = MutableStateFlow<String?>(null)
     val message: StateFlow<String?> = _message.asStateFlow()
     fun clearMessage() { _message.value = null }
+
+    fun savePendingExperiment(config: ExperimentConfig) {
+        savedStateHandle[KEY_PENDING_SCHEDULER] = config.schedulerType.name
+        savedStateHandle[KEY_PENDING_CONDITION] = config.condition.name
+        savedStateHandle[KEY_PENDING_REPETITION] = config.repetition
+        savedStateHandle[KEY_PENDING_INTERVAL] = config.intervalMinutes
+        savedStateHandle[KEY_PENDING_DURATION] = config.durationMinutes
+    }
+
+    fun takePendingExperiment(): ExperimentConfig? {
+        val schedulerName = savedStateHandle.get<String>(KEY_PENDING_SCHEDULER)
+        val conditionName = savedStateHandle.get<String>(KEY_PENDING_CONDITION)
+        val repetition = savedStateHandle.get<Int>(KEY_PENDING_REPETITION)
+        val intervalMinutes = savedStateHandle.get<Long>(KEY_PENDING_INTERVAL)
+        val durationMinutes = savedStateHandle.get<Long>(KEY_PENDING_DURATION)
+
+        clearPendingExperiment()
+
+        val scheduler = SchedulerType.entries.firstOrNull { it.name == schedulerName } ?: return null
+        val condition = DeviceCondition.entries.firstOrNull { it.name == conditionName } ?: return null
+        return if (repetition != null && intervalMinutes != null && durationMinutes != null) {
+            ExperimentConfig(scheduler, condition, repetition, intervalMinutes, durationMinutes)
+        } else {
+            null
+        }
+    }
+
+    private fun clearPendingExperiment() {
+        savedStateHandle.remove<String>(KEY_PENDING_SCHEDULER)
+        savedStateHandle.remove<String>(KEY_PENDING_CONDITION)
+        savedStateHandle.remove<Int>(KEY_PENDING_REPETITION)
+        savedStateHandle.remove<Long>(KEY_PENDING_INTERVAL)
+        savedStateHandle.remove<Long>(KEY_PENDING_DURATION)
+    }
 
     fun startExperiment(config: ExperimentConfig) {
         if (config.schedulerType == SchedulerType.ALARM_MANAGER &&
@@ -130,5 +167,13 @@ class ExperimentViewModel(
                 _message.value = "Export failed: ${e.message}"
             }
         }
+    }
+
+    private companion object {
+        const val KEY_PENDING_SCHEDULER = "pending_experiment_scheduler"
+        const val KEY_PENDING_CONDITION = "pending_experiment_condition"
+        const val KEY_PENDING_REPETITION = "pending_experiment_repetition"
+        const val KEY_PENDING_INTERVAL = "pending_experiment_interval"
+        const val KEY_PENDING_DURATION = "pending_experiment_duration"
     }
 }

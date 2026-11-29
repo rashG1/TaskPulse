@@ -60,13 +60,11 @@ fun ExperimentScreen( viewModel: ExperimentViewModel = viewModel()) {
     val snackbarHostState = remember { SnackbarHostState() }
     val message by viewModel.message.collectAsState()
     val context = LocalContext.current
-    var pendingConfig by remember { mutableStateOf<ExperimentConfig?>(null) }
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { _ ->
         // Start either way: the service runs without the permission, only its notification is hidden
-        pendingConfig?.let { viewModel.startExperiment(it) }
-        pendingConfig = null
+        viewModel.takePendingExperiment()?.let { viewModel.startExperiment(it) }
     }
     LaunchedEffect(message) {
         message?.let {
@@ -252,7 +250,7 @@ fun ExperimentScreen( viewModel: ExperimentViewModel = viewModel()) {
                      durationMinutes = duration
                  )
                     if (config.schedulerType == SchedulerType.FOREGROUND_SERVICE && needsNotificationPermission(context)) {
-                        pendingConfig = config
+                        viewModel.savePendingExperiment(config)
                         notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                     } else {
                         viewModel.startExperiment(config)
