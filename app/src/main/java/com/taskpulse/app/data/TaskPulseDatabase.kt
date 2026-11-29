@@ -24,7 +24,7 @@ abstract class TaskPulseDatabase : RoomDatabase() {
                     context.applicationContext,
                     TaskPulseDatabase::class.java,
                     "taskpulse_database"
-                ).fallbackToDestructiveMigration().build()
+                ).build()
 
                 INSTANCE = instance
                 instance
