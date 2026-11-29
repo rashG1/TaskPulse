@@ -128,4 +128,6 @@ class TaskRepository(
     suspend fun getRunningExperiment(): TaskRecord? = taskDao.getRunningExperiment()
 
     fun observeRunningExperiment(): Flow<TaskRecord?> = taskDao.observeRunningExperiment()
+
+    suspend fun getAllRecords(): List<TaskRecord> = taskDao.getAllRecords()
 }

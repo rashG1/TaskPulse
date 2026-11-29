@@ -41,4 +41,7 @@ interface TaskRecordDao {
         ORDER BY createdAt DESC LIMIT 1
     """)
     fun observeRunningExperiment(): Flow<TaskRecord?>
+
+    @Query("SELECT * FROM task_records ORDER BY createdAt ASC")
+    suspend fun getAllRecords(): List<TaskRecord>
 }
