@@ -14,6 +14,8 @@ import com.taskpulse.app.data.TaskRecord
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 
 class ExperimentViewModel(
@@ -29,48 +31,68 @@ class ExperimentViewModel(
     // The running experiment, or null. The screen shows Stop only when this isn't null.
     val runningExperiment: StateFlow<TaskRecord?> = repository.observeRunningExperiment()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    // One-off message for the screen (confirmation or error), shown as a snackbar
+    private val _message = MutableStateFlow<String?>(null)
+    val message: StateFlow<String?> = _message.asStateFlow()
+    fun clearMessage() { _message.value = null }
+
     fun startExperiment(config: ExperimentConfig) {
         if (config.schedulerType == SchedulerType.ALARM_MANAGER &&
             !alarmScheduler.hasExactAlarmPermission()
         ) {
+            _message.value = "Allow \"Alarms & reminders\" for TaskPulse, then press Schedule again."
             alarmScheduler.requestExactAlarmPermission()
             return
         }
         viewModelScope.launch {
-            val experiment = repository.startExperiment(config)
-            val firstTargetIndex = 1
-            val firstTargetTime = experiment.t0Elapsed + experiment.intervalMillis
-            when (config.schedulerType) {
-                SchedulerType.ALARM_MANAGER -> {
-                    alarmScheduler.schedule(
-                        experiment.experimentId,
-                        firstTargetIndex,
-                        firstTargetTime
-                    )
-                }
-                SchedulerType.FOREGROUND_SERVICE -> {
-                    foregroundServiceScheduler.start(
-                        experimentId = experiment.experimentId,
-                        t0Elapsed = experiment.t0Elapsed,
-                        intervalMillis = experiment.intervalMillis,
-                        durationMillis = config.durationMinutes * 60_000L
-                    )
-                }
-                SchedulerType.WORK_MANAGER -> {
+            // Block a second experiment (checked here too, not only by the disabled button)
+            if (repository.getRunningExperiment() != null) {
+                _message.value = "An experiment is already running. Stop it first."
+                return@launch
+            }
+            var startedId: String? = null
+            try {
+                val experiment = repository.startExperiment(config)
+                startedId = experiment.experimentId
+                val firstTargetIndex = 1
+                val firstTargetTime = experiment.t0Elapsed + experiment.intervalMillis
+                when (config.schedulerType) {
+                    SchedulerType.ALARM_MANAGER -> {
+                        alarmScheduler.schedule(experiment.experimentId, firstTargetIndex, firstTargetTime)
+                    }
+                    SchedulerType.FOREGROUND_SERVICE -> {
+                        foregroundServiceScheduler.start(
+                            experimentId = experiment.experimentId,
+                            t0Elapsed = experiment.t0Elapsed,
+                            intervalMillis = experiment.intervalMillis,
+                            durationMillis = config.durationMinutes * 60_000L
+                        )
+                    }
+                    SchedulerType.WORK_MANAGER -> {
                         workManagerScheduler.start(
                             experimentId = experiment.experimentId,
                             t0Elapsed = experiment.t0Elapsed,
                             intervalMillis = experiment.intervalMillis,
                             durationMillis = config.durationMinutes * 60_000L
                         )
+                    }
                 }
+                _message.value = "✓ Experiment scheduled: ${config.schedulerType.name}, " +
+                        "${config.condition.name}, rep ${config.repetition}"
+            } catch (e: Exception) {
+                startedId?.let { repository.stopExperiment(it) }   // don't leave an orphan behind
+                _message.value = "Couldn't schedule the experiment: ${e.message}"
             }
         }
     }
 
     fun stopExperiment() {
         viewModelScope.launch {
-            val running = repository.getRunningExperiment() ?: return@launch  // nothing to stop
+            val running = repository.getRunningExperiment() ?: run {
+                _message.value = "No experiment is running."
+                return@launch
+            }  // nothing to stop
             val id = running.experimentId
 
             // 1. Cancel scheduled runs for every mechanism (safe if nothing is scheduled)
@@ -84,6 +106,8 @@ class ExperimentViewModel(
             if (running.schedulerType == SchedulerType.FOREGROUND_SERVICE.name) {
                 foregroundServiceScheduler.stop(id)
             }
+
+            _message.value = "Experiment stopped."   // last line inside launch
         }
     }
 }

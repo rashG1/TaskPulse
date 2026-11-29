@@ -33,6 +33,8 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -50,16 +52,20 @@ fun ExperimentScreen( viewModel: ExperimentViewModel = viewModel()) {
     val duration = durationMinutes.toLongOrNull() ?: 0
     var expanded by remember { mutableStateOf(false) }
 
+    val snackbarHostState = remember { SnackbarHostState() }
+    val message by viewModel.message.collectAsState()
+    LaunchedEffect(message) {
+        message?.let {
+            snackbarHostState.showSnackbar(it)
+            viewModel.clearMessage()
+        }
+    }
+
 
 
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text("TaskPulse - Experiment")
-                }
-            )
-        }
+        topBar = { TopAppBar(title = { Text("TaskPulse - Experiment") }) },
+        snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { paddingValues ->
 
         Column(
@@ -235,7 +241,7 @@ fun ExperimentScreen( viewModel: ExperimentViewModel = viewModel()) {
                     viewModel.startExperiment(config);
                 },
                 modifier = Modifier.fillMaxWidth(),
-                enabled = interval >= 1 && duration >= interval
+                enabled = interval >= 1 && duration >= interval && running == null
             ) {
 
                 Text("Schedule Experiment")
