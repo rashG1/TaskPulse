@@ -50,7 +50,6 @@ fun ExperimentScreen( viewModel: ExperimentViewModel = viewModel()) {
     var repetition by remember { mutableStateOf(1) }
     val interval = intervalMinutes.toLongOrNull() ?: 0
     val duration = durationMinutes.toLongOrNull() ?: 0
-    var expanded by remember { mutableStateOf(false) }
 
     val snackbarHostState = remember { SnackbarHostState() }
     val message by viewModel.message.collectAsState()
@@ -129,7 +128,6 @@ fun ExperimentScreen( viewModel: ExperimentViewModel = viewModel()) {
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true
                     )
-//add here
                     GenericDropdown(
                         items = SchedulerType.entries,
                         selectedItem = selectedScheduler,
