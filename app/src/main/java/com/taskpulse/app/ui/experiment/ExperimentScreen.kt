@@ -29,7 +29,10 @@ import com.taskpulse.app.core.SchedulerType
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.taskpulse.app.core.ExperimentConfig
 import com.taskpulse.app.core.DeviceCondition
-import kotlin.Long
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TextButton
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -146,6 +149,54 @@ fun ExperimentScreen( viewModel: ExperimentViewModel = viewModel()) {
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
+            }
+
+            // ---- Running experiment + Stop (issue #4) ----
+            val running by viewModel.runningExperiment.collectAsState()
+            var showStopDialog by remember { mutableStateOf(false) }
+
+            running?.let { exp ->
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer
+                    )
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text("Experiment running", fontSize = 18.sp)
+                        Text("${exp.schedulerType} · ${exp.condition} · rep ${exp.repetition}")
+                        Text("Started ${exp.actualAt}")
+                        Button(
+                            onClick = { showStopDialog = true },
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.error
+                            )
+                        ) {
+                            Text("Stop Experiment")
+                        }
+                    }
+                }
+            }
+
+            if (showStopDialog) {
+                AlertDialog(
+                    onDismissRequest = { showStopDialog = false },
+                    title = { Text("Stop experiment?") },
+                    text = { Text("This cancels all scheduled runs and ends the trial. It can't be resumed.") },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            viewModel.stopExperiment()
+                            showStopDialog = false
+                        }) { Text("Stop") }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showStopDialog = false }) { Text("Cancel") }
+                    }
+                )
             }
 
 //            Card(

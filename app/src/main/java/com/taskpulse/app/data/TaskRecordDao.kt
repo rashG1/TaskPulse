@@ -23,4 +23,22 @@ interface TaskRecordDao {
 
     @Query("SELECT EXISTS(SELECT 1 FROM task_records WHERE experimentId=:experimentId AND eventType=:eventType)")
     suspend fun verifyLivenessOfExperiment(experimentId: String, eventType: String): Boolean
+
+    // The newest experiment that has STARTED but not STOPPED (null if none)
+    @Query("""
+        SELECT * FROM task_records
+        WHERE eventType = 'STARTED'
+          AND experimentId NOT IN (SELECT experimentId FROM task_records WHERE eventType = 'STOPPED')
+        ORDER BY createdAt DESC LIMIT 1
+    """)
+    suspend fun getRunningExperiment(): TaskRecord?
+
+    // Same, but updates the screen automatically when rows change
+    @Query("""
+        SELECT * FROM task_records
+        WHERE eventType = 'STARTED'
+          AND experimentId NOT IN (SELECT experimentId FROM task_records WHERE eventType = 'STOPPED')
+        ORDER BY createdAt DESC LIMIT 1
+    """)
+    fun observeRunningExperiment(): Flow<TaskRecord?>
 }
