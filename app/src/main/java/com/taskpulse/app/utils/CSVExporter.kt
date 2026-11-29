@@ -44,12 +44,24 @@ object CsvExporter {
                 put(MediaStore.Downloads.DISPLAY_NAME, fileName)
                 put(MediaStore.Downloads.MIME_TYPE, "text/csv")
                 put(MediaStore.Downloads.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/TaskPulse")
+                put(MediaStore.Downloads.IS_PENDING, 1)
             }
             val resolver = context.contentResolver
             val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
                 ?: throw IllegalStateException("Could not create the file in Downloads")
-            resolver.openOutputStream(uri)?.use { write(it, csv) }
-                ?: throw IllegalStateException("Could not open the file for writing")
+            try {
+                resolver.openOutputStream(uri)?.use { write(it, csv) }
+                    ?: throw IllegalStateException("Could not open the file for writing")
+                resolver.update(
+                    uri,
+                    ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) },
+                    null,
+                    null
+                )
+            } catch (e: Exception) {
+                resolver.delete(uri, null, null)
+                throw e
+            }
             "Download/TaskPulse/$fileName"
         } else {
             val dir = File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "TaskPulse")
