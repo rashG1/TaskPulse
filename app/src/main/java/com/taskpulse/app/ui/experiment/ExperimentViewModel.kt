@@ -22,7 +22,9 @@ import com.taskpulse.app.utils.CsvExporter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.taskpulse.app.utils.needsNotificationPermission
-
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 
 class ExperimentViewModel(
     application: Application,
@@ -38,6 +40,12 @@ class ExperimentViewModel(
     // The running experiment, or null. The screen shows Stop only when this isn't null.
     val runningExperiment: StateFlow<TaskRecord?> = repository.observeRunningExperiment()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    // All rows of the latest experiment (running or finished), for the Live tab
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val latestExperimentRecords: StateFlow<List<TaskRecord>> = repository.observeLatestExperimentId()
+        .flatMapLatest { id -> if (id == null) flowOf(emptyList()) else repository.observeRecordsFor(id) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     // One-off message for the screen (confirmation or error), shown as a snackbar
     private val _message = MutableStateFlow<String?>(null)

@@ -76,7 +76,6 @@ fun ExperimentScreen( viewModel: ExperimentViewModel = viewModel()) {
 
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("TaskPulse - Experiment") }) },
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { paddingValues ->
 
@@ -89,12 +88,6 @@ fun ExperimentScreen( viewModel: ExperimentViewModel = viewModel()) {
 
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-
-            Text(
-                text = "Background Task Experiment",
-                fontSize = 24.sp
-            )
-
             Text(
                 text = "Configure your background task experiment."
             )

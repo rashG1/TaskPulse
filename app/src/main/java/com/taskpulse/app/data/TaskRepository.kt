@@ -130,4 +130,7 @@ class TaskRepository(
     fun observeRunningExperiment(): Flow<TaskRecord?> = taskDao.observeRunningExperiment()
 
     suspend fun getAllRecords(): List<TaskRecord> = taskDao.getAllRecords()
+
+    fun observeLatestExperimentId(): Flow<String?> = taskDao.observeLatestExperimentId()
+    fun observeRecordsFor(experimentId: String): Flow<List<TaskRecord>> = taskDao.observeRecordsFor(experimentId)
 }
