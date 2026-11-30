@@ -110,7 +110,6 @@ private fun StatusPanel(
     val targetsPassed = ((nowElapsed - t0) / interval).toInt().coerceIn(0, totalTargets)
     val nextIndex = targetsPassed + 1
     val windowEnd = t0 + started.durationMillis + interval
-    val lastRun = runs.lastOrNull()
     val context = LocalContext.current
     val currentBoot = remember {
         Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, -1)
@@ -161,7 +160,10 @@ private fun StatusPanel(
             Text("Started ${started.actualAt ?: "-"}")
             val elapsedMs = if (stoppedRow != null) stoppedRow.createdAt - started.createdAt
             else nowElapsed - t0
-            Text("t0 = $t0 ms since boot · elapsed ${formatDuration(elapsedMs.coerceAtLeast(0))}")
+            Text(
+                if (stopped) "Duration ${formatDuration(elapsedMs.coerceAtLeast(0))}"
+                else "Elapsed ${formatDuration(elapsedMs.coerceAtLeast(0))}"
+            )
             if (stoppedRow != null) {
                 Text("Stopped ${stoppedRow.actualAt ?: "-"}")
                 Text("Runs: ${runs.size} for $totalTargets targets")
@@ -184,15 +186,6 @@ private fun StatusPanel(
                 else -> Text("Window closed; waiting for the closing run")
             }
 
-            if (lastRun != null) {
-                val d = lastRun.deviceState
-                Text(
-                    text = "Last run ${lastRun.actualAt?.takeLast(8) ?: "-"} · " +
-                            "${delayOf(lastRun)?.let { formatDelay(it) } ?: "-"} · " +
-                            "idle ${if (d.idleMode) 1 else 0} · screen ${d.screenState}",
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
         }
     }
 }
