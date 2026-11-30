@@ -44,4 +44,10 @@ interface TaskRecordDao {
 
     @Query("SELECT * FROM task_records ORDER BY createdAt ASC")
     suspend fun getAllRecords(): List<TaskRecord>
+
+    @Query("SELECT experimentId FROM task_records WHERE eventType = 'STARTED' ORDER BY createdAt DESC LIMIT 1")
+    fun observeLatestExperimentId(): Flow<String?>
+
+    @Query("SELECT * FROM task_records WHERE experimentId = :experimentId ORDER BY createdAt ASC")
+    fun observeRecordsFor(experimentId: String): Flow<List<TaskRecord>>
 }
