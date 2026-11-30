@@ -41,6 +41,9 @@ import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.navigationBarsPadding
 import android.provider.Settings
 import androidx.compose.ui.platform.LocalContext
+import com.taskpulse.app.utils.conditionLabel
+import com.taskpulse.app.utils.schedulerLabel
+
 /**
  * Live tab (issues #7 and #8): a status panel for the latest experiment, running or finished,
  * and its runs as they are recorded, newest first. Read-only: it never writes to the database.
@@ -152,7 +155,7 @@ private fun StatusPanel(
                 )
             }
             Text(
-                text = "${started.schedulerType} · ${started.condition} · rep ${started.repetition}",
+                text = "${schedulerLabel(started.schedulerType)} · ${conditionLabel(started.condition)} · rep ${started.repetition}",
                 style = MaterialTheme.typography.titleMedium
             )
             Text("Started ${started.actualAt ?: "-"}")

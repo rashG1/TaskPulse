@@ -19,9 +19,11 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import com.taskpulse.app.utils.CsvExporter
+import com.taskpulse.app.utils.conditionLabel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.taskpulse.app.utils.needsNotificationPermission
+import com.taskpulse.app.utils.schedulerLabel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -130,8 +132,8 @@ class ExperimentViewModel(
                 val hiddenNote = if (config.schedulerType == SchedulerType.FOREGROUND_SERVICE &&
                     needsNotificationPermission(getApplication<Application>())
                 ) " (notification hidden: permission off)" else ""
-                _message.value = "✓ Experiment scheduled: ${config.schedulerType.name}, " +
-                        "${config.condition.name}, rep ${config.repetition}$hiddenNote"
+                _message.value = "✓ Experiment scheduled: ${schedulerLabel(config.schedulerType.name)}, " +
+                        "${conditionLabel(config.condition.name)}, rep ${config.repetition}$hiddenNote"
             } catch (e: Exception) {
                 startedId?.let { repository.stopExperiment(it) }   // don't leave an orphan behind
                 _message.value = "Couldn't schedule the experiment: ${e.message}"
