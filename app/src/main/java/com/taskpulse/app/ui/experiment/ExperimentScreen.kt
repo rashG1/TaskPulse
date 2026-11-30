@@ -19,7 +19,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
@@ -43,6 +42,9 @@ import androidx.compose.ui.platform.LocalContext
 import com.taskpulse.app.utils.needsNotificationPermission
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.navigationBars
+import com.taskpulse.app.utils.conditionLabel
+import com.taskpulse.app.utils.schedulerLabel
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExperimentScreen( viewModel: ExperimentViewModel = viewModel()) {
@@ -140,7 +142,7 @@ fun ExperimentScreen( viewModel: ExperimentViewModel = viewModel()) {
                         items = SchedulerType.entries,
                         selectedItem = selectedScheduler,
                         onItemSelected = { selectedScheduler = it },
-                        itemLabel = { it.name },
+                        itemLabel = { schedulerLabel(it.name)},
                         label = "Scheduling Mechanism",
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -148,7 +150,7 @@ fun ExperimentScreen( viewModel: ExperimentViewModel = viewModel()) {
                         items = DeviceCondition.entries,
                         selectedItem = condition,
                         onItemSelected = { condition = it },
-                        itemLabel = { it.name },
+                        itemLabel = { conditionLabel(it.name) },
                         label = "Device State",
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -179,7 +181,7 @@ fun ExperimentScreen( viewModel: ExperimentViewModel = viewModel()) {
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text("Experiment running", fontSize = 18.sp)
-                        Text("${exp.schedulerType} · ${exp.condition} · rep ${exp.repetition}")
+                        Text("${schedulerLabel(exp.schedulerType)} · ${conditionLabel(exp.condition)} · rep ${exp.repetition}")
                         Text("Started ${exp.actualAt}")
                         Button(
                             onClick = { showStopDialog = true },
