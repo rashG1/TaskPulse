@@ -41,7 +41,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
 import com.taskpulse.app.utils.needsNotificationPermission
-
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExperimentScreen( viewModel: ExperimentViewModel = viewModel()) {
@@ -76,7 +77,8 @@ fun ExperimentScreen( viewModel: ExperimentViewModel = viewModel()) {
 
 
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState) }
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        contentWindowInsets = WindowInsets.navigationBars
     ) { paddingValues ->
 
         Column(

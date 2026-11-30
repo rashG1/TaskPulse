@@ -39,7 +39,8 @@ import com.taskpulse.app.ui.experiment.ExperimentViewModel
 import com.taskpulse.app.utils.readableTime
 import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.navigationBarsPadding
-
+import android.provider.Settings
+import androidx.compose.ui.platform.LocalContext
 /**
  * Live tab (issues #7 and #8): a status panel for the latest experiment, running or finished,
  * and its runs as they are recorded, newest first. Read-only: it never writes to the database.
@@ -107,6 +108,12 @@ private fun StatusPanel(
     val nextIndex = targetsPassed + 1
     val windowEnd = t0 + started.durationMillis + interval
     val lastRun = runs.lastOrNull()
+    val context = LocalContext.current
+    val currentBoot = remember {
+        Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, -1)
+    }
+    val startBoot = started.deviceState.bootCount
+    val interrupted = !stopped && startBoot != null && currentBoot != -1 && startBoot != currentBoot
 
     Card(
         colors = CardDefaults.cardColors(
@@ -125,13 +132,21 @@ private fun StatusPanel(
                     modifier = Modifier
                         .size(10.dp)
                         .background(
-                            color = if (stopped) Color.Gray else Color(0xFF2E7D32),
+                            color = when {
+                                stopped -> Color.Gray
+                                interrupted -> Color(0xFFE65100)
+                                else -> Color(0xFF2E7D32)
+                            },
                             shape = CircleShape
                         )
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = if (stopped) "LAST FINISHED" else "RUNNING",
+                    text = when {
+                        stopped -> "LAST FINISHED"
+                        interrupted -> "INTERRUPTED: phone restarted. Press Stop"
+                        else -> "RUNNING"
+                    },
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold
                 )
@@ -141,6 +156,9 @@ private fun StatusPanel(
                 style = MaterialTheme.typography.titleMedium
             )
             Text("Started ${started.actualAt ?: "-"}")
+            val elapsedMs = if (stoppedRow != null) stoppedRow.createdAt - started.createdAt
+            else nowElapsed - t0
+            Text("t0 = $t0 ms since boot · elapsed ${formatDuration(elapsedMs.coerceAtLeast(0))}")
             if (stoppedRow != null) {
                 Text("Stopped ${stoppedRow.actualAt ?: "-"}")
                 Text("Runs: ${runs.size} for $totalTargets targets")
@@ -150,6 +168,7 @@ private fun StatusPanel(
 
             when {
                 stopped -> {}
+                interrupted -> Text("The trial can't continue after a restart; its timing is no longer valid.")
                 nextIndex <= totalTargets -> {
                     val remaining = (t0 + nextIndex * interval - nowElapsed).coerceAtLeast(0)
                     val nextWall = System.currentTimeMillis() + remaining
@@ -247,14 +266,20 @@ private fun delayOf(run: TaskRecord): Long? {
 /** HH:mm:ss of a wall-clock time, using the same formatter as the CSV columns. */
 private fun clock(wallMs: Long): String = readableTime(wallMs).takeLast(8)
 
-private fun formatDelay(ms: Long): String = when {
-    ms < 1_000 -> "+$ms ms"
-    ms < 60_000 -> "+%.1f s".format(ms / 1000.0)
-    else -> "+${ms / 60_000} min ${(ms % 60_000) / 1000} s"
+private fun formatDelay(ms: Long): String {
+    val sign = if (ms < 0) "-" else "+"
+    val value = kotlin.math.abs(ms)
+    return when {
+        value < 1_000 -> "$sign$value ms"
+        value < 60_000 -> "$sign%.1f s".format(value / 1000.0)
+        else -> "$sign${value / 60_000} min ${(value % 60_000) / 1000} s"
+    }
 }
-
 private fun formatDuration(ms: Long): String {
-    val totalSeconds = ms / 1000
-    return if (totalSeconds >= 60) "${totalSeconds / 60} min ${totalSeconds % 60} s"
-    else "$totalSeconds s"
+    val s = ms / 1000
+    return when {
+        s >= 3600 -> "${s / 3600} h ${(s % 3600) / 60} min"
+        s >= 60 -> "${s / 60} min ${s % 60} s"
+        else -> "$s s"
+    }
 }
